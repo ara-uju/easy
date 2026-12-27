@@ -1,0 +1,163 @@
+/* Text pages (/about/, /ko/): static, no scripts */
+@font-face {
+	font-family: "Roboto";
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url("../fonts/roboto-latin.woff2") format("woff2");
+}
+
+* {
+	padding: 0;
+	margin: 0;
+	box-sizing: border-box;
+}
+
+body {
+	background: #000;
+	color: #b8b8b8;
+	font-family: "Roboto", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+	font-weight: 500;
+	font-size: 1.125rem;
+	line-height: 1.65;
+}
+
+:lang(ko) body,
+body:lang(ko) {
+	line-height: 1.8;
+	word-break: keep-all;
+	overflow-wrap: break-word;
+}
+
+::selection {
+	background-color: rgb(76, 76, 76);
+}
+
+a {
+	color: #fff;
+	text-underline-offset: .2em;
+}
+
+a:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 4px;
+}
+
+header,
+main,
+footer {
+	max-width: 46rem;
+	margin: 0 auto;
+	padding: 0 1.25rem;
+}
+
+header nav {
+	display: flex;
+	justify-content: space-between;
+	padding: 1.5rem 0;
+}
+
+header nav a {
+	padding: .5rem 0;
+	text-decoration: none;
+}
+
+header nav a:hover {
+	text-decoration: underline;
+}
+
+h1,
+h2 {
+	color: #fff;
+	font-weight: 700;
+	line-height: 1.05;
+	text-transform: uppercase;
+}
+
+h1 {
+	font-size: clamp(2.75rem, 11vw, 5.5rem);
+	margin: 3rem 0 2.5rem;
+}
+
+h1 .outline {
+	display: block;
+	color: #b8b8b8; /* shown if the outline isn't supported */
+	-webkit-text-fill-color: #000;
+	-webkit-text-stroke: .25rem rgb(76, 76, 76);
+	paint-order: stroke;
+}
+
+:lang(ko) h1 .outline {
+	-webkit-text-stroke-width: .125rem; /* Korean letters are denser */
+}
+
+:lang(ko) h1 {
+	font-size: clamp(2.25rem, 9vw, 4.5rem);
+	line-height: 1.2;
+}
+
+h2 {
+	font-size: clamp(1.5rem, 5vw, 2rem);
+	margin: 3.5rem 0 1rem;
+}
+
+p {
+	margin-bottom: 1.25rem;
+}
+
+img {
+	display: block;
+	width: 100%;
+	height: auto;
+	margin: 2.5rem 0;
+}
+
+ul {
+	list-style: none;
+	margin-bottom: 1.25rem;
+}
+
+li {
+	border-top: 1px solid rgb(76, 76, 76);
+}
+
+li:last-child {
+	border-bottom: 1px solid rgb(76, 76, 76);
+}
+
+li a {
+	display: flex;
+	justify-content: space-between;
+	padding: .75rem 0;
+	text-decoration: none;
+}
+
+li a:hover strong {
+	text-decoration: underline;
+}
+
+li span {
+	color: #b8b8b8;
+}
+
+.start {
+	display: inline-block;
+	margin-top: 1rem;
+	padding: .75rem 1.25rem;
+	background: #fff;
+	color: #000;
+	font-weight: 700;
+	text-decoration: none;
+	text-transform: uppercase;
+}
+
+.start:hover {
+	background: #b8b8b8;
+}
+
+footer {
+	margin-top: 5rem;
+	padding-bottom: 3rem;
+	font-size: .9375rem;
+	color: #8c8c8c;
+}
