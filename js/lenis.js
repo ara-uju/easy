@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', function () {
   // LENIS
-  window.lenis = new Lenis(); // globally available
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.lenis = new Lenis({ smoothWheel: !reducedMotion }); // globally available
 
   // Sync Lenis scrolling with ScrollTrigger
   lenis.on("scroll", ScrollTrigger.update);

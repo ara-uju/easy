@@ -28,6 +28,50 @@ const fontsReady = Promise.race([
   new Promise((resolve) => setTimeout(resolve, 2500))
 ]);
 
+/* Device capabilities and preferences */
+const HOVER = "(hover: hover) and (pointer: fine)"; // mouse or trackpad, whatever the window width
+const canHover = window.matchMedia(HOVER).matches;
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const useBlur = canHover && !reducedMotion; // animated blurs are too heavy for most phones and tablets
+
+// run an endless animation only while its element is on screen
+function playWhenVisible(animation, el) {
+  new IntersectionObserver((entries) => {
+    entries[entries.length - 1].isIntersecting ? animation.play() : animation.pause();
+  }).observe(el);
+}
+
+// Endless marquee. Moves the whole line as one layer, by the exact width of
+// `loopItems` texts, so that the repeat is seamless.
+function createMarquee(container, { loopItems, startLoops, duration }) {
+  const line = container.querySelector(".marquee");
+  const texts = line.querySelectorAll(".text");
+  const loopWidth = () => texts[loopItems].offsetLeft - texts[0].offsetLeft;
+
+  const tween = gsap.fromTo(line, {
+    x: () => -loopWidth() * startLoops
+  }, {
+    x: () => -loopWidth() * (startLoops - 1),
+    duration: duration,
+    ease: "none",
+    repeat: -1,
+    paused: true
+  });
+
+  // measure again after a resize or rotation, keeping the current position
+  let measured = loopWidth();
+  ScrollTrigger.addEventListener("refresh", () => {
+    if (!line.isConnected || loopWidth() === measured) return;
+    measured = loopWidth();
+    const progress = tween.progress();
+    tween.invalidate().progress(0).progress(progress);
+  });
+
+  if (!reducedMotion) {
+    playWhenVisible(tween, container);
+  }
+}
+
 let codename = "";
 
 fontsReady.then(function () {
@@ -43,10 +87,20 @@ fontsReady.then(function () {
   let heroSection = document.querySelector(".hero");
   let cursorActive = false;
 
-  document.querySelector(".mouse").style.transform = "translate3d(" + document.querySelector(".asterisk-container").parentNode.getBoundingClientRect().left + "px, " + document.querySelector(".asterisk-container").parentNode.getBoundingClientRect().top + "px,0px)";
+  const mouse = document.querySelector(".mouse");
+
+  // rest the asterisk next to the title
+  function placeMouse() {
+    const spot = document.querySelector(".asterisk-container").parentNode.getBoundingClientRect();
+    const hero = heroSection.getBoundingClientRect();
+    return { x: spot.left - hero.left, y: spot.top - hero.top };
+  }
+
+  const mouseStart = placeMouse();
+  mouse.style.transform = "translate3d(" + mouseStart.x + "px, " + mouseStart.y + "px,0px)";
 
   // Reveal
-  gsap.timeline()
+  const introTimeline = gsap.timeline()
     .to("div.preloader", {
       delay: .3,
       opacity: 0,
@@ -56,12 +110,15 @@ fontsReady.then(function () {
         body.classList.remove('preloader');
 
         // init mouse position after loading screen
-        gsap.to(".mouse", {
-          rotation: "360deg",
-          duration: 3,
-          repeat: -1,
-          ease: 'none'
-        });
+        if (!reducedMotion) {
+          playWhenVisible(gsap.to(".mouse", {
+            rotation: "360deg",
+            duration: 3,
+            repeat: -1,
+            ease: 'none',
+            paused: true
+          }), mouse);
+        }
         gsap.to(".mouse", {
           delay: 1.4,
           opacity: 1,
@@ -157,6 +214,10 @@ fontsReady.then(function () {
       ease: "power2.out"
     }, "<");
 
+  if (reducedMotion) {
+    introTimeline.progress(1);
+  }
+
   const heroContainer = document.querySelector('.hero .container');
 
   document.querySelectorAll(".member-tag").forEach((member) => {
@@ -189,7 +250,8 @@ fontsReady.then(function () {
     });
   });
 
-  gsap.timeline({
+  // fade out the hero as a single layer
+  const heroOut = gsap.timeline({
     scrollTrigger: {
       trigger: heroSection,
       pin: true,
@@ -198,13 +260,14 @@ fontsReady.then(function () {
       scrub: 1,
       // markers: false
     }
-  })
-    .to(".hero .style-h1", {
-      filter: "blur(20px)"
-    })
-    .to(".hero .style-h1", {
-      opacity: 0,
-    });
+  });
+
+  if (useBlur) {
+    heroOut.to(heroContainer, { filter: "blur(20px)" })
+      .to(heroContainer, { opacity: 0 });
+  } else {
+    heroOut.to(heroContainer, { opacity: 0, duration: 1 });
+  }
 
   //-----------------------------------------------
   // GALLERY
@@ -214,8 +277,7 @@ fontsReady.then(function () {
   const galPanel = document.querySelectorAll(".gallery .member");
   const galleryImg = document.querySelectorAll('.gallery img');
 
-  let galWidth = (document.querySelector(".gallery .subsection").offsetWidth - window.innerWidth);
-  galWidth = (document.querySelector(".gallery .subsection").offsetWidth);
+  const gallerySubsection = document.querySelector(".gallery .subsection");
 
   // reveal
   gsap.from(gallerySectionContainer, {
@@ -227,8 +289,8 @@ fontsReady.then(function () {
       // markers: true,
     },
     opacity: 0,
-    yPercent: 80,
-    filter: "blur(10px)"
+    ...(!reducedMotion && { yPercent: 80 }),
+    ...(useBlur && { filter: "blur(10px)" })
   });
 
   // pin gallery section
@@ -238,7 +300,7 @@ fontsReady.then(function () {
       pin: true,
       pinSpacing: "margin",
       start: "top top",
-      end: () => "+=" + galWidth,
+      end: () => "+=" + gallerySubsection.offsetWidth,
       scrub: 1
     },
   }
@@ -250,15 +312,10 @@ fontsReady.then(function () {
     });
 
   // img parallax effect
-  let xParallaxFrom = -5;
-  let xParallaxTo = 30;
-  if (window.innerWidth <= 767) {
-    xParallaxFrom = -30;
-    xParallaxTo = 0;
-  }
+  const isSmallScreen = () => window.innerWidth <= 767;
   galleryImg.forEach((img) => {
     gsap.fromTo(img, {
-      xPercent: xParallaxFrom,
+      xPercent: () => isSmallScreen() ? -30 : -5,
       yPercent: 2
     }, {
       scrollTrigger: {
@@ -267,8 +324,9 @@ fontsReady.then(function () {
         start: "left right",
         end: "right left+=2",
         scrub: 1,
+        invalidateOnRefresh: true,
       },
-      xPercent: xParallaxTo,
+      xPercent: () => isSmallScreen() ? 0 : 30,
       yPercent: -2,
       ease: 'power2.out'
     });
@@ -276,27 +334,7 @@ fontsReady.then(function () {
 
 
   // Gallery Marquee
-  let textWidthOffset = document.querySelectorAll(".gallery-marquee .text")[0].offsetWidth + document.querySelectorAll(".gallery-marquee .text")[1].offsetWidth + document.querySelectorAll(".gallery-marquee .text")[2].offsetWidth;
-
-  gsap.timeline({
-    scrollTrigger: {
-      trigger: gallerySectionContainer,
-      start: 'top top',
-      end: "+=650%",
-      toggleActions: 'play pause resume resume'
-    }
-  }).fromTo(".gallery-marquee .text", {
-    x: -textWidthOffset
-  },
-    {
-      duration: 60,
-      ease: "none",
-      x: "+=" + textWidthOffset,
-      /*modifiers: {
-          x: gsap.utils.unitize(x => parseFloat(x) % textWidthOffset) // reset x, reposition element seamlessly
-      },*/
-      repeat: -1
-    });
+  createMarquee(document.querySelector(".gallery-marquee"), { loopItems: 3, startLoops: 1, duration: 60 });
 
   //-----------------------------------------------
   // SOUNDTRACKS
@@ -307,56 +345,19 @@ fontsReady.then(function () {
   const trackCRight = document.querySelector(".track-container-right");
   let headerRevealed = false;
 
-  let ostTmDuration = "+=350%";
-  let soundtrackTm = gsap.timeline({
-    scrollTrigger: {
-      trigger: soundtracksSection,
-      start: "top 50%",
-      end: () => {
-        if (window.innerWidth <= 767) {
-          ostTmDuration = "+=150%";
-        }
-        return ostTmDuration;
-      },
-      scrub: true,
-      toggleActions: "play reverse play reverse",
-      onEnter: () => {
-        // gsap.fromTo(soundtracksSection, {
-        //   opacity: 0
-        // }, {
-        //   delay: .25,
-        //   opacity: 1,
-        //   duration: 1,
-        //   ease: 'power2.out'
-        // });
-        revealDivider();
-      },
-      onEnterBack: () => {
-        gsap.to('.divider', {
-          opacity: 1,
-          duration: .2,
-          ease: 'power2.out'
-        });
-      },
-      onLeave: () => {
-        // ostSectionHide();
-      },
-      onLeaveBack: () => {
-        // ostSectionHide();
-      }
-    }
-  });
+  const ostEnd = () => isSmallScreen() ? "+=150%" : "+=350%";
+  const mm = gsap.matchMedia();
 
   function revealDivider() {
     gsap.set('.divider', { opacity: 1 });
-    if (window.innerWidth <= 991) {
+    if (window.matchMedia(STACKED).matches) {
       gsap.fromTo('.divider', {
         width: '0%'
       }, {
         delay: .4,
         width: '100%',
         duration: 1,
-        ease: 'ease2.out'
+        ease: 'power2.out'
       });
     } else {
       gsap.fromTo('.divider', {
@@ -365,54 +366,57 @@ fontsReady.then(function () {
         delay: .4,
         height: '100%',
         duration: 1,
-        ease: 'ease2.out'
+        ease: 'power2.out'
       });
     }
   }
 
-  function ostSectionHide() {
-    gsap.to('.divider', {
-      opacity: 0,
-      duration: .5,
-      ease: 'ease2.out'
-    });
-    gsap.to(soundtracksSection, {
-      opacity: 0,
-      duration: .5,
-      ease: 'power2.out'
-    });
-  }
+  // "not all and" instead of min-width: zoomed pages can be e.g. 991.5px wide
+  const STACKED = "(max-width: 991px)";
+  const SIDE_BY_SIDE = "not all and " + STACKED;
 
-  // if mobile, animate line horizontally, else make it vertical
-  if (window.innerWidth <= 991) {
-    soundtrackTm.from(".soundtracks .content", {
-      opacity: 0,
-      duration: .15
+  // stacked layout: animate the divider line horizontally, else vertically
+  mm.add({
+    stacked: STACKED,
+    sideBySide: SIDE_BY_SIDE
+  }, (context) => {
+    gsap.timeline({
+      scrollTrigger: {
+        trigger: soundtracksSection,
+        start: "top 50%",
+        end: ostEnd,
+        scrub: true,
+        onEnter: revealDivider,
+        onEnterBack: () => {
+          gsap.to('.divider', {
+            opacity: 1,
+            duration: .2,
+            ease: 'power2.out'
+          });
+        }
+      }
     })
+      .from(".soundtracks .content", {
+        opacity: 0,
+        duration: .15
+      })
       .to(".divider span", {
         delay: .5,
-        width: "100vw",
+        ...(context.conditions.stacked ? { width: "100vw" } : { height: "100vh" }),
         duration: 1,
       });
-  } else {
-    soundtrackTm.from(".soundtracks .content", {
-      opacity: 0,
-      duration: .15
-    })
-      .to(".divider span", {
-        delay: .5,
-        height: "100vh",
-        duration: 1,
-      });
-  }
+
+    return () => {
+      gsap.killTweensOf(".divider");
+      gsap.set(".divider", { clearProps: "width,height" });
+    };
+  });
 
   gsap.timeline({
     scrollTrigger: {
       trigger: soundtracksSection,
       start: "top top",
-      end: () => {
-        return ostTmDuration;
-      },
+      end: ostEnd,
       scrub: true,
       // markers: false,
       pin: true,
@@ -449,12 +453,22 @@ fontsReady.then(function () {
     })
     .from(".soundtracks .section-title", {
       opacity: 0,
-      xPercent: -15,
+      xPercent: reducedMotion ? 0 : -15,
       duration: .8
-    }, "<")
+    }, "<");
+
+  // the titles follow the scroll with a short delay
+  gsap.timeline({
+    scrollTrigger: {
+      trigger: soundtracksSection,
+      start: "top top",
+      end: ostEnd,
+      scrub: .8
+    }
+  })
     .fromTo(trackCLeft.querySelector(".style-h1"), {
       opacity: 0,
-      xPercent: 150
+      xPercent: reducedMotion ? 0 : 150
     },
       {
         opacity: 1,
@@ -464,29 +478,17 @@ fontsReady.then(function () {
       }, "<")
     .fromTo(trackCRight.querySelector(".style-h1"), {
       opacity: 0,
-      xPercent: -150
+      xPercent: reducedMotion ? 0 : -150
     },
       {
         opacity: 1,
         xPercent: 0,
         duration: .4,
         ease: "power2.out",
-        onEnter: () => {
-          trackCLeft.classList.remove("normalize-z");
-          trackCRight.classList.remove("normalize-z");
-        },
-        onLeaveBack: () => {
-          trackCLeft.classList.remove("normalize-z");
-          trackCRight.classList.remove("normalize-z");
-        },
-        onLeave: () => {
-          trackCLeft.classList.remove("normalize-z");
-          trackCRight.classList.remove("normalize-z");
-        },
         onComplete: () => {
 
-          let textLeft = document.querySelector(".t-one").innerHTML;
-          let textRight = document.querySelector(".t-two").innerHTML;
+          let textLeft = document.querySelector(".t-one").textContent;
+          let textRight = document.querySelector(".t-two").textContent;
 
           // if body has no class and first time revealing
           if (textLeft && textRight && !body.classList.length && !headerRevealed) {
@@ -502,108 +504,48 @@ fontsReady.then(function () {
             }, 400);
           }
         }
-      }, "<");
+      }, "<")
+    .to({}, { duration: .4 }); // same length as the section timeline
 
   const ostContainer = document.querySelector('.soundtracks .container');
 
-  // desktop hover interaction
-  if (window.innerWidth > 991) {
-    trackCs.forEach((tContainer) => {
+  // hover interaction, only when the tracks are side by side
+  mm.add(HOVER + " and (min-width: 991.02px)", () => {
+    const titles = ".inner .style-h1";
+    const skew = reducedMotion ? 0 : 20;
 
-      tContainer.addEventListener("mouseout", function () {
-        ostContainer.classList.remove("hover-right");
-        ostContainer.classList.remove("hover-left");
+    // side: "left", "right" or null to go back to the middle
+    function openTrack(side) {
+      ostContainer.classList.toggle("hover-left", side === "left");
+      ostContainer.classList.toggle("hover-right", side === "right");
 
-        let gtm = gsap.timeline({
-          defaults: {
-            overwrite: true
-          }
-        });
+      const leftWidth = side === "left" ? 80 : side === "right" ? 20 : 50;
+      const angle = side === "left" ? -skew : side === "right" ? skew : 0;
+      const defaults = { duration: reducedMotion ? 0 : .8, ease: "power2.out", overwrite: "auto" };
 
-        gtm.to(trackCLeft, {
-          width: "50%",
-          skewX: 0,
-          duration: .2,
-          ease: "power4.out"
-        }, "<")
-          .to(trackCRight, {
-            width: "50%",
-            skewX: 0,
-            duration: .2,
-            ease: "power4.out"
-          }, "<")
-          .to(".inner .style-h1", {
-            skewX: 0,
-            duration: .2,
-            ease: "power4.out"
-          }, "<");
+      gsap.to(trackCLeft, { ...defaults, width: leftWidth + "%", skewX: angle });
+      gsap.to(trackCRight, { ...defaults, width: (100 - leftWidth) + "%", skewX: angle });
+      gsap.to(titles, { ...defaults, skewX: -angle });
+    }
 
-      });
+    const openLeft = () => openTrack("left");
+    const openRight = () => openTrack("right");
+    const close = () => openTrack(null);
 
-      tContainer.addEventListener("mouseover", function () {
+    trackCLeft.addEventListener("mouseenter", openLeft);
+    trackCRight.addEventListener("mouseenter", openRight);
+    trackCs.forEach((track) => track.addEventListener("mouseleave", close));
 
-        let gtm = gsap.timeline({
-          defaults: {
-            overwrite: true
-          }
-        });
-
-        let duration = .15;
-        let ease = "power4.out";
-        let skew = 20;
-        let widthGrow = "80%";
-        let widthShrink = "20%";
-
-        // left side
-        if (tContainer.classList.contains("track-container-left")) {
-          ostContainer.classList.remove("hover-right");
-          ostContainer.classList.add("hover-left");
-
-          gtm.to(trackCLeft, {
-            width: widthGrow,
-            skewX: -skew,
-            duration: duration,
-            ease: ease
-          }, "<")
-            .to(trackCRight, {
-              width: widthShrink,
-              skewX: -skew,
-              duration: duration,
-              ease: ease
-            }, "<")
-            .to(".inner .style-h1", {
-              skewX: skew,
-              duration: duration,
-              ease: ease
-            }, "<");
-        }
-        // right side
-        else {
-          ostContainer.classList.remove("hover-left");
-          ostContainer.classList.add("hover-right");
-
-          gtm.to(trackCRight, {
-            width: widthGrow,
-            skewX: skew,
-            duration: duration,
-            ease: ease
-          })
-            .to(trackCLeft, {
-              width: widthShrink,
-              skewX: skew,
-              duration: duration,
-              ease: ease
-            }, "<")
-            .to(".inner .style-h1", {
-              skewX: -skew,
-              duration: duration,
-              ease: ease
-            }, "<");
-        }
-
-      });
-    });
-  }
+    return () => {
+      trackCLeft.removeEventListener("mouseenter", openLeft);
+      trackCRight.removeEventListener("mouseenter", openRight);
+      trackCs.forEach((track) => track.removeEventListener("mouseleave", close));
+      ostContainer.classList.remove("hover-left", "hover-right");
+      gsap.killTweensOf([trackCLeft, trackCRight]);
+      gsap.set([trackCLeft, trackCRight], { clearProps: "width,transform" });
+      gsap.set(titles, { skewX: 0 });
+    };
+  });
 
   gsap.timeline({
     scrollTrigger: {
@@ -633,7 +575,7 @@ fontsReady.then(function () {
   let clueSection = document.querySelector(".clue");
 
   if (clueSection) {
-    gsap.timeline({
+    const clueTimeline = gsap.timeline({
       scrollTrigger: {
         trigger: clueSection,
         start: "top center",
@@ -651,9 +593,13 @@ fontsReady.then(function () {
           });
         },
       }
-    }).to(".clue-h.slow", {
-      y: "-120px"
     });
+
+    if (!reducedMotion) {
+      clueTimeline.to(".clue-h.slow", {
+        y: "-120px"
+      });
+    }
 
 
     // add another transition for the parent container, so as to fade out immediately after scrolling down to footer 
@@ -670,48 +616,51 @@ fontsReady.then(function () {
       onEnter: () => preloadImgs(Array.from(clueH, (clue) => sceneSrc(clue.getAttribute("scene"))))
     });
 
-    // mouse hover event for desktop
-    if (window.innerWidth > 1024) {
-      clueH.forEach((clue) => {
-        clue.addEventListener("mouseover", () => {
-          showClueImage(clue);
-          // console.log("mouse in");
-        });
-      });
+    mm.add({ hover: HOVER, touch: "not all and " + HOVER }, (context) => {
+      if (!clueSection.isConnected) return; // removed once the code is cracked
 
-      clueH.forEach((clue) => {
-        clue.addEventListener("mouseout", () => {
-          hideClueImage();
-          // console.log("mouse out");
+      // mouse: show the scene on hover
+      if (context.conditions.hover) {
+        const show = (e) => showClueImage(e.currentTarget);
+
+        clueH.forEach((clue) => {
+          clue.addEventListener("mouseenter", show);
+          clue.addEventListener("mouseleave", hideClueImage);
         });
-      });
-    } else {
-      // scrolltrigger reveal if mobile device
+
+        return () => {
+          clueH.forEach((clue) => {
+            clue.removeEventListener("mouseenter", show);
+            clue.removeEventListener("mouseleave", hideClueImage);
+          });
+          hideClueImage();
+        };
+      }
+
+      // touch: show the scene while its name crosses the middle of the screen
+      const enter = (clue) => {
+        showClueImage(clue);
+        clue.classList.add("hovered");
+      };
+      const leave = (clue) => {
+        hideClueImage();
+        clue.classList.remove("hovered");
+      };
+
       clueH.forEach((clue) => {
         ScrollTrigger.create({
           trigger: clue,
           start: "top 52%",
           end: "+=320px",
-          // markers: { startColor: "pink", endColor: "orange" },
-          onEnter: () => {
-            showClueImage(clue);
-            clue.classList.add("hovered");
-          },
-          onEnterBack: () => {
-            showClueImage(clue);
-            clue.classList.add("hovered");
-          },
-          onLeave: () => {
-            hideClueImage();
-            clue.classList.remove("hovered");
-          },
-          onLeaveBack: () => {
-            hideClueImage();
-            clue.classList.remove("hovered");
-          }
+          onEnter: () => enter(clue),
+          onEnterBack: () => enter(clue),
+          onLeave: () => leave(clue),
+          onLeaveBack: () => leave(clue)
         });
       });
-    }
+
+      return () => clueH.forEach(leave);
+    });
 
     function showClueImage(clue) {
       backdropsImg.src = sceneSrc(clue.getAttribute("scene"));
@@ -748,7 +697,12 @@ fontsReady.then(function () {
       start: "top center",
       toggleActions: "play resume play reverse",
       onEnter: () => {
-        inputEl.click();
+        if (canHover) {
+          inputEl.click();
+        } else {
+          // focusing here could open the keyboard while the user is still scrolling
+          inputMirror.classList.add("blinking");
+        }
         if (document.querySelector(".code-message h2")) {
           scrambleText(document.querySelector(".code-message h2"), "CRACK THE CODE:");
         }
@@ -799,7 +753,7 @@ fontsReady.then(function () {
   codeSection.addEventListener("click", function (e) {
     e.stopPropagation();
 
-    inputEl.focus();
+    inputEl.focus({ preventScroll: true }); // the browser would jump to it otherwise
 
     // animate blinking input bar
     inputMirror.classList.add("blinking");
@@ -970,27 +924,45 @@ fontsReady.then(function () {
   //-----------------------------------------------
   // MOUSE FOLLOWER
 
-  function mouseFollowerInit() {
-    window.addEventListener("mousemove", function (e) {
-      if (cursorActive) {
-        gsap.to(".mouse", {
-          x: e.clientX + 5,
-          y: e.clientY - 35,
-          transformOrigin: "center",
-          ease: 'power5.out'
-        });
+  mm.add({ hover: HOVER, touch: "not all and " + HOVER }, (context) => {
+    if (context.conditions.hover) {
+      let moveX, moveY;
+
+      const follow = (e) => {
+        if (!cursorActive) return;
+
+        if (!moveX) {
+          gsap.set(mouse, { transformOrigin: "center" });
+          moveX = gsap.quickTo(mouse, "x", { duration: .5, ease: "power3.out" });
+          moveY = gsap.quickTo(mouse, "y", { duration: .5, ease: "power3.out" });
+        }
+        moveX(e.clientX + 5);
+        moveY(e.clientY - 35);
+      };
+
+      window.addEventListener("mousemove", follow);
+      return () => window.removeEventListener("mousemove", follow);
+    }
+
+    // touch: the asterisk stays next to the title, also after rotating the device
+    const place = () => {
+      if (cursorActive && heroSection.isConnected) {
+        gsap.set(mouse, placeMouse());
       }
+    };
 
-    });
-  }
-
-  if (window.innerWidth > 991) {
-    mouseFollowerInit();
-  }
+    ScrollTrigger.addEventListener("refresh", place);
+    return () => ScrollTrigger.removeEventListener("refresh", place);
+  });
 
 
   // TEXT SCRAMBLER
   function scrambleText(el, codeMessageText) {
+    if (reducedMotion) {
+      el.textContent = codeMessageText;
+      return;
+    }
+
     let interval = 0;
     const mixer = "I'LL#MAKE?IT?LOOK_GOODFOR>YA";
     let iteration = 0;
@@ -1019,23 +991,6 @@ fontsReady.then(function () {
 
 
   // FOOTER
-  const footerMarquee = document.querySelector(".footer-marquee");
-  let footerTextWidth = document.querySelector(".footer-marquee .text").offsetWidth;
-
-  gsap.timeline({
-    scrollTrigger: {
-      trigger: footerMarquee,
-      start: 'top bottom',
-      toggleActions: 'play resume resume pause'
-    }
-  }).fromTo(".footer-marquee .text", {
-    x: () => -footerTextWidth * 2
-  },
-    {
-      duration: 50,
-      ease: "none",
-      x: () => "+=" + footerTextWidth,
-      repeat: -1
-    });
+  createMarquee(document.querySelector(".footer-marquee"), { loopItems: 1, startLoops: 2, duration: 50 });
 
 }); //document onload
