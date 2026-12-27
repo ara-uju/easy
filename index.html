@@ -3,14 +3,15 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description"
-        content="An interactive experience inspired by WJSN The Black's 'My Attitude' album. Crack the code and discover the secrets.">
+        content="Unofficial interactive tribute to WJSN The Black (우주소녀 더블랙) and their single album 'My Attitude'. Follow the clues, crack the code and unlock the secret.">
     <meta name="theme-color" content="#000000">
 
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="The Black Files">
+    <meta property="og:locale" content="en_US">
     <meta property="og:url" content="https://theblackfiles.dev/">
     <meta property="og:title" content=".://THE BLACK FILES - Crack the Code">
     <meta property="og:description"
@@ -18,18 +19,43 @@
     <meta property="og:image" content="https://theblackfiles.dev/social.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="WJSN: The Black Files, white title on a black background">
 
     <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://theblackfiles.dev/">
-    <meta property="twitter:title" content=".://THE BLACK FILES - Crack the Code">
-    <meta property="twitter:description"
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://theblackfiles.dev/">
+    <meta name="twitter:title" content=".://THE BLACK FILES - Crack the Code">
+    <meta name="twitter:description"
         content="An Interactive Experience inspired by WJSN The Black's (우주소녀 더블랙) 'My Attitude' album. Crack the code and discover the secrets.">
-    <meta property="twitter:image" content="https://theblackfiles.dev/social.jpg">
+    <meta name="twitter:image" content="https://theblackfiles.dev/social.jpg">
+    <meta name="twitter:image:alt" content="WJSN: The Black Files, white title on a black background">
 
-    <title>.://THE BLACK FILES</title>
+    <title>THE BLACK FILES | WJSN The Black (우주소녀 더블랙) My Attitude Tribute</title>
 
     <link rel="canonical" href="https://theblackfiles.dev/">
+
+    <!-- no release dates or track names here: they give the puzzle away -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "The Black Files",
+        "alternateName": [".://THE BLACK FILES", "theblackfiles.dev"],
+        "url": "https://theblackfiles.dev/",
+        "description": "Unofficial interactive tribute to WJSN The Black (우주소녀 더블랙) and their single album 'My Attitude'. Follow the clues, crack the code and unlock the secret.",
+        "inLanguage": "en",
+        "about": {
+            "@type": "MusicGroup",
+            "name": "WJSN The Black",
+            "alternateName": ["우주소녀 더블랙", "WJSN THE BLACK", "WJSNTB"]
+        },
+        "author": {
+            "@type": "Person",
+            "name": "ara_uju"
+        }
+    }
+    </script>
+
     <link rel="icon" sizes="16x16" href="./favicon-16x16.png">
     <link rel="icon" sizes="32x32" href="./favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
@@ -51,16 +77,14 @@
 
 <body class="preloader">
     <div class="preloader"></div>
-    <div class="about-container" role="dialog" aria-modal="true">
+    <div class="about-container">
         <div class="about-inner">
-            <div class="about-icon">
-                ?
-            </div>
-            <div class="about-content">
+            <button type="button" class="about-icon" aria-label="About this site" aria-describedby="about-content">?</button>
+            <div class="about-content" id="about-content">
                 <p>
                     An interactive tribute to WJSN The Black's 'My Attitude.'
                     <br><br>
-                    Designed & developed by <a href="#" target="_blank">ara_uju</a>
+                    Designed &amp; developed by <span class="highlight">ara_uju</span>
                     <br><br>
                     <a href="mailto:me@theblackfiles.dev">Found a bug?</a>
                 </p>
@@ -70,59 +94,65 @@
     <main>
         <section class="hero">
             <div class="container">
-                <div class="subheader-wrapper">
-                    <div class="subheader-upper-wrapper h-wrapper">
-                        <h1 class="style-h1 border">WJSN :</h1>
-                    </div>
-                    <div class="subheader-lower-wrapper">
-                        <div class="style-h1 border">WJSN :</div>
-                    </div>
-                </div>
-                <div class="header-wrapper">
-                    <div class="flex-row h-wrapper">
-                        <div class="overlay"></div>
-                        <div>
-                            <div class="style-h1">THE<span class="space"></span>BLACK</div>
-                        </div>
-                        <div>
-                            <div class="asterisk-container">
-                                <div class="asterisk">*</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="h-wrapper">
-                        <div class="overlay"></div>
-                        <div class="style-h1">MY<span class="space"></span>ATTITUDE</div>
-                    </div>
-                </div>
+                <h1 class="hero-title">
+                    <span class="subheader-wrapper block">
+                        <span class="subheader-upper-wrapper h-wrapper block">
+                            <span class="style-h1 border block">WJSN :</span>
+                        </span>
+                        <span class="subheader-lower-wrapper block" aria-hidden="true">
+                            <span class="style-h1 border block" data-text="WJSN :"></span>
+                        </span>
+                    </span>
+                    <span class="header-wrapper block">
+                        <span class="flex-row h-wrapper">
+                            <span class="overlay"></span>
+                            <span class="block">
+                                <span class="style-h1 block">THE<span class="space"> </span>BLACK</span>
+                            </span>
+                            <span class="block" aria-hidden="true">
+                                <span class="asterisk-container">
+                                    <span class="asterisk">*</span>
+                                </span>
+                            </span>
+                        </span>
+                        <span class="h-wrapper block">
+                            <span class="overlay"></span>
+                            <span class="style-h1 block">MY<span class="space"> </span>ATTITUDE</span>
+                        </span>
+                    </span>
+                </h1>
                 <div class="subheader-wrapper">
                     <div class="subheader-upper-wrapper">
                         <div class="style-h1 border">
-                            <span class="member-tag seola-tag h-wrapper">
-                                <div class="overlay"></div>
+                            <a class="member-tag seola-tag h-wrapper" href="https://www.instagram.com/seola_s/" target="_blank"
+                                rel="noopener" aria-label="Seola on Instagram (opens in a new tab)">
+                                <span class="overlay"></span>
                                 Seola<span class="underline"></span>
-                            </span>
-                            <span class="member-tag exy-tag h-wrapper">
-                                <div class="overlay"></div>
+                            </a>
+                            <a class="member-tag exy-tag h-wrapper" href="https://www.instagram.com/exychu__/" target="_blank"
+                                rel="noopener" aria-label="Exy on Instagram (opens in a new tab)">
+                                <span class="overlay"></span>
                                 Exy<span class="underline double"></span>
-                            </span>
-                            <span class="single">></span>
+                            </a>
+                            <span class="single" aria-hidden="true">&gt;</span>
                         </div>
                         <div class="style-h1 border">
-                            <span class="member-tag bona-tag h-wrapper">
-                                <div class="overlay"></div>
+                            <a class="member-tag bona-tag h-wrapper" href="https://www.instagram.com/bn_95819/" target="_blank"
+                                rel="noopener" aria-label="Bona on Instagram (opens in a new tab)">
+                                <span class="overlay"></span>
                                 Bona<span class="underline"></span>
-                            </span>
+                            </a>
                         </div>
                         <div class="style-h1 border">
-                            <span class="member-tag eunseo-tag h-wrapper">
-                                <div class="overlay"></div>
+                            <a class="member-tag eunseo-tag h-wrapper" href="https://www.instagram.com/eeunseo._.v/" target="_blank"
+                                rel="noopener" aria-label="Eunseo on Instagram (opens in a new tab)">
+                                <span class="overlay"></span>
                                 Eunseo<span class="underline double"></span>
-                            </span>
-                            <span class="single">#</span><span class="underline triple single"></span>
+                            </a>
+                            <span class="single" aria-hidden="true">#</span><span class="underline triple single"></span>
                         </div>
                     </div>
-                    <div class="subheader-lower-wrapper">
+                    <div class="subheader-lower-wrapper" aria-hidden="true">
                         <div class="style-h1 border">
                             <span class="member-tag seola-tag">
                                 Seola<span class="underline"></span>
@@ -151,32 +181,32 @@
 
         <section class="gallery">
             <div class="container">
-                <div class="gallery-marquee text-marquee">
+                <div class="gallery-marquee text-marquee" aria-hidden="true">
                     <div class="marquee text-single">
-                        <span class="text js-text">
+                        <div class="text js-text">
                             <div class="style-h1 border">MY<span class="underline"></span>ATTITUDE<span class="underline"></span>>
                             </div>
-                        </span>
-                        <span class="text js-text">
+                        </div>
+                        <div class="text js-text">
                             <div class="style-h1 border">MY<span class="underline"></span>ATTITUDE<span class="underline"></span>#
                             </div>
-                        </span>
-                        <span class="text js-text">
+                        </div>
+                        <div class="text js-text">
                             <div class="style-h1 border">MY<span class="underline"></span>ATTITUDE<span class="underline"></span>*
                             </div>
-                        </span>
-                        <span class="text js-text">
+                        </div>
+                        <div class="text js-text">
                             <div class="style-h1 border">MY<span class="underline"></span>ATTITUDE<span class="underline"></span>>
                             </div>
-                        </span>
-                        <span class="text js-text">
+                        </div>
+                        <div class="text js-text">
                             <div class="style-h1 border">MY<span class="underline"></span>ATTITUDE<span class="underline"></span>#
                             </div>
-                        </span>
-                        <span class="text js-text">
+                        </div>
+                        <div class="text js-text">
                             <div class="style-h1 border">MY<span class="underline"></span>ATTITUDE<span class="underline"></span>*
                             </div>
-                        </span>
+                        </div>
                     </div>
                 </div>
                 <div class="subsection">
@@ -186,8 +216,8 @@
                             <div class="style-h1 gallery-header">SEOLA_></div>
                             <div class="img-container top left">
                                 <img src="./img/WJSN_THE_BLACK_SeolA_My_Attitude_concept_photo_1.webp"
-                                    alt="WJSN The Black Seola concept photo for MY ATTITUDE album" width="100%"
-                                    height="100%" loading="eager">
+                                    alt="WJSN The Black Seola concept photo for MY ATTITUDE album" width="1000"
+                                    height="667" loading="eager">
                             </div>
                         </div>
                     </div>
@@ -197,8 +227,8 @@
                             <div class="style-h1 gallery-header">*BONA</div>
                             <div class="img-container bottom left">
                                 <img src="./img/WJSN_THE_BLACK_Bona_My_Attitude_concept_photo_1.webp"
-                                    alt="WJSN The Black Bona concept photo for MY ATTITUDE album" width="100%"
-                                    height="100%" loading="lazy">
+                                    alt="WJSN The Black Bona concept photo for MY ATTITUDE album" width="1000"
+                                    height="1500" loading="lazy">
                             </div>
                         </div>
                     </div>
@@ -208,8 +238,8 @@
                             <div class="style-h1 gallery-header">EXY>*</div>
                             <div class="img-container top left">
                                 <img src="./img/WJSN_THE_BLACK_EXY_My_Attitude_concept_photo_1.webp"
-                                    alt="WJSN The Black Exy concept photo for MY ATTITUDE album" width="100%"
-                                    height="100%" loading="lazy">
+                                    alt="WJSN The Black Exy concept photo for MY ATTITUDE album" width="1000"
+                                    height="1500" loading="lazy">
                             </div>
                         </div>
                     </div>
@@ -219,8 +249,8 @@
                             <div class="style-h1 gallery-header">_EUNSEO</div>
                             <div class="img-container bottom left">
                                 <img src="./img/WJSN_THE_BLACK_Eunseo_My_Attitude_concept_photo_1.webp"
-                                    alt="WJSN The Black Eunseo concept photo for MY ATTITUDE album" width="100%"
-                                    height="100%" loading="lazy">
+                                    alt="WJSN The Black Eunseo concept photo for MY ATTITUDE album" width="1000"
+                                    height="1500" loading="lazy">
                             </div>
                         </div>
                     </div>
@@ -229,8 +259,8 @@
                         <div class="g-container">
                             <div class="img-container top right-most">
                                 <img src="./img/WJSN_THE_BLACK_My_Attitude_concept_photo_1.webp"
-                                    alt="WJSN The Black group concept photo for MY ATTITUDE album" width="100%"
-                                    height="100%" loading="lazy">
+                                    alt="WJSN The Black group concept photo for MY ATTITUDE album" width="1000"
+                                    height="667" loading="lazy">
                             </div>
                         </div>
                     </div>
@@ -273,25 +303,25 @@
                     <div class="backdrop">
                         <!-- placeholder: gsap-content.js sets the real scene -->
                         <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1916' height='818'/%3E"
-                            alt="WJSN The Black 'Easy' MV scene screenshot" width="1916" height="818">
+                            alt="Scene from a WJSN The Black music video" width="1916" height="818">
                     </div>
                 </div>
 
-                <div class="clue-h left slow" scene="07">
+                <div class="clue-h left slow" data-scene="07">
                     <div class="style-h1">
                         #07
                     </div>
                     <h2>int<span>e</span>rrog<span>a</span>tion room</h2>
                 </div>
 
-                <div class="clue-h right up slow" scene="03">
+                <div class="clue-h right up slow" data-scene="03">
                     <div class="style-h1">
                         #03
                     </div>
                     <h2>national museum</h2>
                 </div>
 
-                <div class="clue-h center" scene="01">
+                <div class="clue-h center" data-scene="01">
                     <div class="style-h1">
                         #01
                     </div>
@@ -299,14 +329,14 @@
                 </div>
 
                 <div class="flex-row space-between col-mobile">
-                    <div class="clue-h slow" scene="04">
+                    <div class="clue-h slow" data-scene="04">
                         <div class="style-h1">
                             #04
                         </div>
                         <h2>police office</h2>
                     </div>
 
-                    <div class="clue-h right down slow" scene="05">
+                    <div class="clue-h right down slow" data-scene="05">
                         <div class="style-h1">
                             #05
                         </div>
@@ -314,35 +344,35 @@
                     </div>
                 </div>
 
-                <div class="clue-h center right" scene="06">
+                <div class="clue-h center right" data-scene="06">
                     <div class="style-h1">
                         #06
                     </div>
                     <h2>private c<span>l</span>ub</h2>
                 </div>
 
-                <div class="clue-h right down" scene="09">
+                <div class="clue-h right down" data-scene="09">
                     <div class="style-h1">
                         #09
                     </div>
                     <h2>party room</h2>
                 </div>
 
-                <div class="clue-h left up slow" scene="10">
+                <div class="clue-h left up slow" data-scene="10">
                     <div class="style-h1">
                         #10
                     </div>
                     <h2>telephon<span>e</span>booth</h2>
                 </div>
 
-                <div class="clue-h center down slow" scene="02">
+                <div class="clue-h center down slow" data-scene="02">
                     <div class="style-h1">
                         #02
                     </div>
                     <h2>outside the museum</h2>
                 </div>
 
-                <div class="clue-h left down" scene="08">
+                <div class="clue-h left down" data-scene="08">
                     <div class="style-h1">
                         #08
                     </div>
@@ -365,7 +395,7 @@
                         <a href="https://www.google.com/intl/en/chrome/">supports HTML5 video</a>
                     </p>
                 </video>
-                <a class="vid-link link1" target="_blank" href="https://www.youtube.com/watch?v=p_C_ZmSWpzc">
+                <a class="vid-link link1" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=p_C_ZmSWpzc">
                     YouTube
                 </a>
                 <video id="vid2" playsinline controls webkit-playsinline="true" preload="none">
@@ -375,7 +405,7 @@
                         <a href="https://www.google.com/intl/en/chrome/">supports HTML5 video</a>
                     </p>
                 </video>
-                <a class="vid-link link2" target="_blank" href="https://www.youtube.com/watch?v=z0YLZmcARRU">
+                <a class="vid-link link2" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=z0YLZmcARRU">
                     YouTube
                 </a>
             </div>
@@ -393,11 +423,10 @@
             <div class="input-container">
 
                 <div class="input-wrapper">
-                    <label class="context-label">Insert secret code here (only numbers are acceptable, max length of
-                        6)</label>
-                    <input spellcheck="false" type="text" inputmode="numeric" autocomplete="off" placeholder=""
+                    <label class="visually-hidden" for="code-input">Insert the secret code: numbers only, up to 6 digits</label>
+                    <input id="code-input" spellcheck="false" type="text" inputmode="numeric" autocomplete="off" placeholder=""
                         maxlength="6">
-                    <div class="style-h1 input-mirror border"></div>
+                    <div class="style-h1 input-mirror border" aria-hidden="true"></div>
                 </div>
                 <p class="code-tip">* Only numbers are accepted</p>
             </div>
@@ -413,17 +442,17 @@
                     with Starship Entertainment —
                     Support WJSN / WJSN The Black / CHOCOME
                 </span>
-                <span class="text js-text">
+                <span class="text js-text" aria-hidden="true">
                     — This is an unofficial tribute to WJSN The Black's single release "My Attitude" — Not affiliated
                     with Starship Entertainment —
                     Support WJSN / WJSN The Black / CHOCOME
                 </span>
-                <span class="text js-text">
+                <span class="text js-text" aria-hidden="true">
                     — This is an unofficial tribute to WJSN The Black's single release "My Attitude" — Not affiliated
                     with Starship Entertainment —
                     Support WJSN / WJSN The Black / CHOCOME
                 </span>
-                <span class="text js-text">
+                <span class="text js-text" aria-hidden="true">
                     — This is an unofficial tribute to WJSN The Black's single release "My Attitude" — Not affiliated
                     with Starship Entertainment —
                     Support WJSN / WJSN The Black / CHOCOME
@@ -432,7 +461,7 @@
         </div>
     </footer>
 
-    <div class="cursor-container">
+    <div class="cursor-container" aria-hidden="true">
         <div class="mouse">
             <div class="inner">
                 *

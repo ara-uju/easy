@@ -220,33 +220,15 @@ fontsReady.then(function () {
 
   const heroContainer = document.querySelector('.hero .container');
 
-  document.querySelectorAll(".member-tag").forEach((member) => {
-    let memberClassList = member.classList;
-    let memberFocus = memberClassList[0].replace("member-tag", "") + memberClassList[1].replace("-tag", "");
+  // focus one member: blur the rest of the title, for mouse and keyboard
+  document.querySelectorAll("a.member-tag").forEach((member) => {
+    const focusClass = member.classList[1].replace("-tag", "-focus"); // e.g. seola-focus
 
-    member.addEventListener("mouseover", () => {
-      if (heroContainer) {
-        heroContainer.classList.add(memberFocus + "-focus");
-      }
+    ["mouseover", "focus"].forEach((type) => {
+      member.addEventListener(type, () => heroContainer.classList.add(focusClass));
     });
-    member.addEventListener("mouseout", () => {
-      if (heroContainer) {
-        heroContainer.classList.remove(memberFocus + "-focus");
-      }
-    });
-
-    member.addEventListener("click", () => {
-      if (member.classList.contains('seola-tag')) {
-        window.open('https://www.instagram.com/seola_s/', '_blank');
-      }
-      else if (member.classList.contains('bona-tag')) {
-        window.open('https://www.instagram.com/bn_95819/', '_blank');
-      }
-      else if (member.classList.contains('exy-tag')) {
-        window.open('https://www.instagram.com/exychu__/', '_blank');
-      } else if (member.classList.contains('eunseo-tag')) {
-        window.open('https://www.instagram.com/eeunseo._.v/', '_blank');
-      }
+    ["mouseout", "blur"].forEach((type) => {
+      member.addEventListener(type, () => heroContainer.classList.remove(focusClass));
     });
   });
 
@@ -613,7 +595,7 @@ fontsReady.then(function () {
       trigger: clueSection,
       start: "top 250%",
       once: true,
-      onEnter: () => preloadImgs(Array.from(clueH, (clue) => sceneSrc(clue.getAttribute("scene"))))
+      onEnter: () => preloadImgs(Array.from(clueH, (clue) => sceneSrc(clue.dataset.scene)))
     });
 
     mm.add({ hover: HOVER, touch: "not all and " + HOVER }, (context) => {
@@ -663,7 +645,7 @@ fontsReady.then(function () {
     });
 
     function showClueImage(clue) {
-      backdropsImg.src = sceneSrc(clue.getAttribute("scene"));
+      backdropsImg.src = sceneSrc(clue.dataset.scene);
       backdrop.classList.add("show");
     }
 
