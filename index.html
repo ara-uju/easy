@@ -34,13 +34,18 @@
     <link rel="icon" sizes="32x32" href="./favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 
+    <link rel="preload" href="fonts/roboto-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" type="text/css" href="css/styles.css">
 
-    <link href="https://vjs.zencdn.net/8.22.0/video-js.css" rel="stylesheet" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@500;700;900&display=swap" rel="stylesheet">
+    <script>
+        // If the animations haven't started in time (failed or very slow script), show the page anyway.
+        // gsap-content.js removes this class if it starts later.
+        setTimeout(function () {
+            if (!window.experienceStarted) {
+                document.documentElement.classList.add("no-experience");
+            }
+        }, 8000);
+    </script>
 
 </head>
 
@@ -266,8 +271,9 @@
 
                 <div class="backdrop-container">
                     <div class="backdrop">
-                        <img src="./img/scene/07.png" alt="WJSN The Black 'Easy' MV scene screenshot" width="100%"
-                            height="100%" loading="lazy">
+                        <!-- placeholder: gsap-content.js sets the real scene -->
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1916' height='818'/%3E"
+                            alt="WJSN The Black 'Easy' MV scene screenshot" width="1916" height="818">
                     </div>
                 </div>
 
@@ -352,22 +358,20 @@
 
         <div class="video-container">
             <div id="video">
-                <video id="vid1" class="video-js" data-setup='{"autoplay": false}' playsInline controls
-                    webkit-playsinline="true" preload="auto">
+                <video id="vid1" playsinline controls webkit-playsinline="true" preload="none">
                     <source src="./vid/easy.mp4" type="video/mp4">
-                    <p class="vjs-no-js">
-                        To view this video please enable JavaScript, and consider upgrading to a web browser that
+                    <p>
+                        To view this video, please consider upgrading to a web browser that
                         <a href="https://www.google.com/intl/en/chrome/">supports HTML5 video</a>
                     </p>
                 </video>
                 <a class="vid-link link1" target="_blank" href="https://www.youtube.com/watch?v=p_C_ZmSWpzc">
                     YouTube
                 </a>
-                <video id="vid2" class="video-js" data-setup='{"autoplay": false}' playsInline controls
-                    webkit-playsinline="true" preload="auto">
+                <video id="vid2" playsinline controls webkit-playsinline="true" preload="none">
                     <source src="./vid/sequence.mp4" type="video/mp4">
-                    <p class="vjs-no-js">
-                        To view this video please enable JavaScript, and consider upgrading to a web browser that
+                    <p>
+                        To view this video, please consider upgrading to a web browser that
                         <a href="https://www.google.com/intl/en/chrome/">supports HTML5 video</a>
                     </p>
                 </video>
@@ -443,12 +447,10 @@
         </div>
     </noscript>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="./js/vendor/gsap-3.12.2.min.js"></script>
+    <script src="./js/vendor/ScrollTrigger-3.12.2.min.js"></script>
 
-    <script src="https://cdn.jsdelivr.net/gh/studio-freight/lenis@1.0.29/bundled/lenis.min.js"></script>
-
-    <script src="https://vjs.zencdn.net/8.22.0/video.min.js"></script>
+    <script src="./js/vendor/lenis-1.0.29.min.js"></script>
 
     <script type="module" src="./js/gsap-content.js"></script>
     <script type="module" src="./js/lenis.js"></script>

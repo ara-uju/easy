@@ -1,21 +1,39 @@
 gsap.registerPlugin(ScrollTrigger);
 
 
-/* Preload dynamic imgs */
-let imgList = [];
+/* Dynamic imgs: loaded only when they are about to be needed */
+const preloadedImgs = [];
 
-for (let i = 1; i < 11; i++) {
-  imgList[i - 1] = new Image();
-  if (i >= 10) {
-    imgList[i - 1].src = "./img/scene/" + i + ".png";
-  } else {
-    imgList[i - 1].src = "./img/scene/0" + i + ".png";
-  }
+function preloadImgs(srcs) {
+  srcs.forEach((src) => {
+    const img = new Image();
+    img.src = src;
+    preloadedImgs.push(img); // keep a reference so the browser doesn't drop it
+  });
 }
+
+const sceneSize = window.matchMedia("(max-width: 767px)").matches ? "-1080" : "";
+
+function sceneSrc(scene) {
+  return "./img/scene/" + scene + sceneSize + ".webp";
+}
+
+function unlockedMemberSrc(i) {
+  return "./img/WJSN_THE_BLACK_2-" + i + ".webp";
+}
+
+// don't let a slow font hold the page behind the preloader
+const fontsReady = Promise.race([
+  document.fonts.ready,
+  new Promise((resolve) => setTimeout(resolve, 2500))
+]);
 
 let codename = "";
 
-document.fonts.ready.then(function () {
+fontsReady.then(function () {
+
+  window.experienceStarted = true;
+  document.documentElement.classList.remove("no-experience");
 
   const body = document.querySelector("body");
 
@@ -30,7 +48,7 @@ document.fonts.ready.then(function () {
   // Reveal
   gsap.timeline()
     .to("div.preloader", {
-      delay: 1,
+      delay: .3,
       opacity: 0,
       duration: .8,
       onComplete: () => {
@@ -70,10 +88,12 @@ document.fonts.ready.then(function () {
         duration: 1,
         ease: "power2.out"
       })
-    .to(".header-wrapper .overlay", {
+    .fromTo(".header-wrapper .overlay", {
+      clipPath: "inset(0% 0% 0% 0%)"
+    }, {
       transform: "skew(-25deg)",
       delay: .5,
-      width: 0,
+      clipPath: "inset(0% 0% 0% 100%)", // clip instead of width: no layout shift
       stagger: .1,
       duration: 1,
       ease: "power2.out"
@@ -126,10 +146,12 @@ document.fonts.ready.then(function () {
           }
         }
       }, "<")
-    .to(".member-tag .overlay", {
+    .fromTo(".member-tag .overlay", {
+      clipPath: "inset(0% 0% 0% 0%)"
+    }, {
       transform: "skew(-25deg)",
       delay: .15,
-      width: 0,
+      clipPath: "inset(0% 0% 0% 100%)", // clip instead of width: no layout shift
       stagger: .25,
       duration: 1,
       ease: "power2.out"
@@ -640,6 +662,14 @@ document.fonts.ready.then(function () {
     const backdrop = document.querySelector(".backdrop");
     const backdropsImg = document.querySelector(".backdrop img");
 
+    // preload the scenes 1.5 screens before the section comes into view
+    ScrollTrigger.create({
+      trigger: clueSection,
+      start: "top 250%",
+      once: true,
+      onEnter: () => preloadImgs(Array.from(clueH, (clue) => sceneSrc(clue.getAttribute("scene"))))
+    });
+
     // mouse hover event for desktop
     if (window.innerWidth > 1024) {
       clueH.forEach((clue) => {
@@ -684,7 +714,7 @@ document.fonts.ready.then(function () {
     }
 
     function showClueImage(clue) {
-      backdropsImg.src = "./img/scene/" + clue.getAttribute("scene") + ".png";
+      backdropsImg.src = sceneSrc(clue.getAttribute("scene"));
       backdrop.classList.add("show");
     }
 
@@ -739,7 +769,7 @@ document.fonts.ready.then(function () {
 
           let imgArray = document.querySelectorAll(".member img");
           for (let i = 1; i < 6; i++) {
-            imgArray[i - 1].src = "./img/WJSN_THE_BLACK_2-" + i + ".webp";
+            imgArray[i - 1].src = unlockedMemberSrc(i);
           }
         }
       }
@@ -833,6 +863,16 @@ document.fonts.ready.then(function () {
         codename = "THEBLACK";
       } else if (inputEl.value == "220705" || inputEl.value == "050722") {
         codename = "MERMAID";
+      }
+
+      // start loading only the unlocked video, inside the input event so that
+      // Safari counts it as started by the user
+      const unlockedVideo = document.querySelector(codename === "THEBLACK" ? "#vid1" : "#vid2");
+      unlockedVideo.preload = "auto";
+      unlockedVideo.load();
+
+      if (codename === "THEBLACK") {
+        preloadImgs([1, 2, 3, 4, 5].map(unlockedMemberSrc));
       }
 
       clearTimeout(keyTimeout);

@@ -1,5 +1,28 @@
 
 /******************** MORE WOMEN NEED TO BE PUT IN SUITS ************************/
+/* fonts (one variable file, latin only) */
+@font-face {
+	font-family: "Roboto";
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url("../fonts/roboto-latin.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Roboto";
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url("../fonts/roboto-latin.woff2") format("woff2");
+}
+@font-face {
+	font-family: "Roboto";
+	font-style: normal;
+	font-weight: 900;
+	font-display: swap;
+	src: url("../fonts/roboto-latin.woff2") format("woff2");
+}
+
 /* vars */
 :root {
 	--the-black: #000000;
@@ -86,6 +109,17 @@ div.preloader {
 	height: 100%;
 	width: 100%;
 	background-color: var(--the-black);
+}
+
+/* shown only if the animations never start, see the inline script in index.html */
+html.no-experience div.preloader,
+html.no-experience .cursor-container,
+html.no-experience .hero .overlay {
+	display: none;
+}
+
+html.no-experience .gallery {
+	margin-top: 0;
 }
 
 .empty {
